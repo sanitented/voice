@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neon Voice — ElevenLabs TTS</title>
+<style>
+  :root {
+    --purple-deep: #1a0033;
+    --purple-mid: #3a0066;
+    --purple-glow: #b14bff;
+    --purple-bright: #d98aff;
+    --bg-0: #0a0014;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(ellipse at top left, #2a0050 0%, transparent 60%),
+      radial-gradient(ellipse at bottom right, #4a0080 0%, transparent 60%),
+      var(--bg-0);
+    color: #f3e8ff;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(177, 75, 255, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(217, 138, 255, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { opacity: 0.6; }
+    to   { opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 60px auto;
+    padding: 40px;
+    background: rgba(20, 0, 40, 0.6);
+    border: 1px solid rgba(177, 75, 255, 0.4);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    box-shadow:
+      0 0 40px rgba(177, 75, 255, 0.4),
+      0 0 80px rgba(177, 75, 255, 0.2),
+      inset 0 0 30px rgba(177, 75, 255, 0.05);
+    animation: containerGlow 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes containerGlow {
+    from { box-shadow: 0 0 40px rgba(177, 75, 255, 0.4), 0 0 80px rgba(177, 75, 255, 0.2), inset 0 0 30px rgba(177, 75, 255, 0.05); }
+    to   { box-shadow: 0 0 60px rgba(217, 138, 255, 0.6), 0 0 120px rgba(177, 75, 255, 0.35), inset 0 0 40px rgba(177, 75, 255, 0.1); }
+  }
+
+  h1 {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow:
+      0 0 10px var(--purple-glow),
+      0 0 20px var(--purple-glow),
+      0 0 40px var(--purple-bright);
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    text-align: center;
+    margin: 0 0 32px;
+    color: #c9a8ff;
+    font-size: 0.95rem;
+    text-shadow: 0 0 8px rgba(177, 75, 255, 0.6);
+  }
+
+  label {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 0.9rem;
+    color: #d9b8ff;
+    text-shadow: 0 0 6px rgba(177, 75, 255, 0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  textarea, select {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(10, 0, 25, 0.85);
+    border: 1px solid rgba(177, 75, 255, 0.5);
+    border-radius: 10px;
+    color: #f3e8ff;
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 0 12px rgba(177, 75, 255, 0.1);
+  }
+
+  textarea {
+    min-height: 140px;
+    resize: vertical;
+  }
+
+  textarea:focus, select:focus {
+    border-color: var(--purple-bright);
+    box-shadow:
+      0 0 0 3px rgba(177, 75, 255, 0.25),
+      0 0 20px rgba(177, 75, 255, 0.5),
+      inset 0 0 12px rgba(177, 75, 255, 0.15);
+  }
+
+  select option {
+    background: #1a0033;
+    color: #f3e8ff;
+  }
+
+  .row {
+    display: flex;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .row > div { flex: 1; }
+
+  button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #6a00b8 0%, #b14bff 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow:
+      0 0 20px rgba(177, 75, 255, 0.6),
+      0 0 40px rgba(177, 75, 255, 0.3);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 30px rgba(217, 138, 255, 0.9),
+      0 0 60px rgba(177, 75, 255, 0.5),
+      0 0 100px rgba(177, 75, 255, 0.3);
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .status {
+    margin-top: 20px;
+    text-align: center;
+    min-height: 24px;
+    font-size: 0.95rem;
+    color: #d9b8ff;
+    text-shadow: 0 0 8px rgba(177, 75, 255, 0.5);
+  }
+
+  .status.error {
+    color: #ff8aa8;
+    text-shadow: 0 0 8px rgba(255, 100, 150, 0.6);
+  }
+
+  .audio-wrap {
+    margin-top: 28px;
+    padding: 20px;
+    background: rgba(10, 0, 25, 0.7);
+    border: 1px solid rgba(177, 75, 255, 0.4);
+    border-radius: 12px;
+    box-shadow:
+      0 0 20px rgba(177, 75, 255, 0.3),
+      inset 0 0 15px rgba(177, 75, 255, 0.08);
+    display: none;
+  }
+
+  .audio-wrap.visible { display: block; }
+
+  audio {
+    width: 100%;
+    filter: hue-rotate(260deg) saturate(1.4) drop-shadow(0 0 10px rgba(177, 75, 255, 0.6));
+  }
+
+  .download-btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 10px 18px;
+    background: rgba(177, 75, 255, 0.2);
+    color: #f3e8ff;
+    border: 1px solid var(--purple-glow);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    text-shadow: 0 0 6px rgba(177, 75, 255, 0.6);
+  }
+
+  .download-btn:hover {
+    background: rgba(177, 75, 255, 0.4);
+    box-shadow: 0 0 20px rgba(177, 75, 255, 0.5);
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(177, 75, 255, 0.3);
+    border-top-color: var(--purple-bright);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>NEON VOICE</h1>
+    <p class="subtitle">Text → Speech via ElevenLabs</p>
+
+    <label for="text">Your Text</label>
+    <textarea id="text" placeholder="Type something for the voice to say..."></textarea>
+
+    <div class="row">
+      <div>
+        <label for="voice">Voice</label>
+        <select id="voice">
+          <option value="">Loading voices...</option>
+        </select>
+      </div>
+      <div>
+        <label for="model">Model</label>
+        <select id="model">
+          <option value="eleven_multilingual_v2">Multilingual v2</option>
+          <option value="eleven_turbo_v2_5">Turbo v2.5</option>
+          <option value="eleven_monolingual_v1">Monolingual v1</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="generate">Generate Voice</button>
+
+    <div class="status" id="status"></div>
+
+    <div class="audio-wrap" id="audioWrap">
+      <audio id="player" controls></audio>
+      <a id="download" class="download-btn" download="neon-voice.mp3">Download MP3</a>
+    </div>
+  </div>
+
+<script>
+  const API_KEY = 'sk_f24bdd9cd08c3e46b794cff52490e05f3887fcbc3c2a27ae';
+
+  const textEl     = document.getElementById('text');
+  const voiceEl    = document.getElementById('voice');
+  const modelEl    = document.getElementById('model');
+  const btn        = document.getElementById('generate');
+  const statusEl   = document.getElementById('status');
+  const audioWrap  = document.getElementById('audioWrap');
+  const player     = document.getElementById('player');
+  const downloadEl = document.getElementById('download');
+
+  let lastBlobUrl = null;
+
+  async function loadVoices() {
+    setStatus('<span class="spinner"></span>Loading available voices...');
+    try {
+      const res = await fetch('https://api.elevenlabs.io/v2/voices', {
+        headers: { 'xi-api-key': API_KEY, 'Accept': 'application/json' }
+      });
+      if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+
+      const data = await res.json();
+      const voices = data.voices || [];
+
+      voiceEl.innerHTML = '';
+      if (voices.length === 0) {
+        voiceEl.innerHTML = '<option value="">No voices available on your account</option>';
+        setStatus('No voices found on your account. Add a voice in the ElevenLabs dashboard.', true);
+        return;
+      }
+
+      for (const v of voices) {
+        const opt = document.createElement('option');
+        opt.value = v.voice_id;
+        const cat = v.category ? ` (${v.category})` : '';
+        opt.textContent = `${v.name}${cat}`;
+        voiceEl.appendChild(opt);
+      }
+      setStatus(`Loaded ${voices.length} voice(s).`);
+    } catch (err) {
+      console.error(err);
+      voiceEl.innerHTML = '<option value="">Failed to load voices</option>';
+      setStatus(`Could not load voices: ${err.message}`, true);
+    }
+  }
+
+  loadVoices();
+
+  btn.addEventListener('click', async () => {
+    const text    = textEl.value.trim();
+    const voiceId = voiceEl.value;
+    const modelId = modelEl.value;
+
+    if (!text) {
+      setStatus('Please enter some text first.', true);
+      return;
+    }
+
+    btn.disabled = true;
+    setStatus('<span class="spinner"></span>Generating audio...');
+
+    try {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+        method: 'POST',
+        headers: {
+          'xi-api-key': API_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'audio/mpeg'
+        },
+        body: JSON.stringify({
+          text,
+          model_id: modelId,
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.75,
+            style: 0.0,
+            use_speaker_boost: true
+          }
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`API ${res.status}: ${errText}`);
+      }
+
+      const blob = await res.blob();
+      if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+      lastBlobUrl = URL.createObjectURL(blob);
+
+      player.src = lastBlobUrl;
+      downloadEl.href = lastBlobUrl;
+      audioWrap.classList.add('visible');
+      player.play().catch(() => {});
+
+      setStatus('Done. Voice generated successfully.');
+    } catch (err) {
+      console.error(err);
+      setStatus(`Error: ${err.message}`, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function setStatus(html, isError = false) {
+    statusEl.innerHTML = html;
+    statusEl.classList.toggle('error', isError);
+  }
+</script>
+</body>
+</html>
